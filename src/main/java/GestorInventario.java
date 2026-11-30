@@ -1,8 +1,14 @@
+import java.util.Locale;
+
 public class GestorInventario {
 
     public double calcularPrecioFinal(double precioBase, double porcentajeDescuento, boolean esClienteFrecuente) {
-        if (precioBase < 0) {
-            throw new IllegalArgumentException("El precio no puede ser negativo");
+        if (!Double.isFinite(precioBase) || precioBase < 0) {
+            throw new IllegalArgumentException("El precio debe ser finito y no negativo");
+        }
+        if (!Double.isFinite(porcentajeDescuento)
+                || porcentajeDescuento < 0 || porcentajeDescuento > 100) {
+            throw new IllegalArgumentException("El descuento debe ser finito y estar entre 0 y 100");
         }
         double descuento = precioBase * (porcentajeDescuento / 100);
         double total = precioBase - descuento;
@@ -17,13 +23,16 @@ public class GestorInventario {
         if (stockActual < 0 || cantidadSolicitada <= 0) {
             return false;
         }
-        return stockActual > cantidadSolicitada;
+        return stockActual >= cantidadSolicitada;
     }
 
     public String generarCodigoLote(String categoria, int numero) {
         if (categoria == null || categoria.isBlank()) {
             return null;
         }
-        return categoria.trim().toUpperCase() + "-" + numero;
+        if (numero <= 0) {
+            throw new IllegalArgumentException("El numero de lote debe ser mayor que cero");
+        }
+        return categoria.trim().toUpperCase(Locale.ROOT) + "-" + numero;
     }
 }
